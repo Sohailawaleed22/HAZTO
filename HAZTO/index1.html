@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HAZTO Admin — Sohaila Only</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--gold:#c9a96e;--goldl:#f5e6d0;--cream:#fdf8f3;--warm:#f7f0e6;--border:#e8d8c4;--text:#2a1a0e;--muted:#9a7a5a;--white:#fff;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;}
+.login-box{max-width:360px;width:100%;text-align:center;}
+.login-title{font-family:'Cormorant Garamond',serif;font-size:2rem;margin-bottom:0.5rem;}
+.login-sub{font-size:13px;color:var(--muted);margin-bottom:2rem;}
+.login-input{width:100%;padding:13px 18px;border:1px solid var(--border);border-radius:40px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;text-align:center;background:var(--white);margin-bottom:1rem;}
+.login-input:focus{border-color:var(--gold);}
+.login-btn{width:100%;padding:13px;border-radius:40px;background:linear-gradient(135deg,#c9a96e,#e8c87a);color:white;border:none;font-size:14px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;}
+.login-err{font-size:12px;color:#c0392b;margin-top:0.5rem;display:none;}
+#dashboard{display:none;max-width:1100px;margin:0 auto;padding:2rem 1.5rem;}
+.dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;padding-bottom:1rem;border-bottom:1px solid var(--border);}
+.dash-title{font-family:'Cormorant Garamond',serif;font-size:2rem;}
+.dash-sub{font-size:12px;color:var(--muted);}
+.refresh-btn{padding:8px 18px;border-radius:40px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.refresh-btn:hover{background:var(--goldl);}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem;margin-bottom:2rem;}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:1.2rem;text-align:center;}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:2.5rem;color:var(--gold);}
+.stat-label{font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:2rem;}
+.tab{padding:8px 20px;border-radius:40px;border:1px solid var(--border);background:var(--white);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--muted);font-weight:500;transition:all 0.2s;}
+.tab:hover{border-color:var(--gold);color:var(--gold);}
+.tab.active{background:var(--gold);color:white;border-color:var(--gold);}
+.panel{display:none;}
+.panel.active{display:block;}
+.panel-title{font-family:'Cormorant Garamond',serif;font-size:1.5rem;margin-bottom:1rem;color:var(--text);}
+.data-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:1.2rem;margin-bottom:1rem;position:relative;}
+.data-card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:0.5rem;}
+.data-card-name{font-size:13px;font-weight:500;color:var(--gold);letter-spacing:0.04em;}
+.data-card-time{font-size:11px;color:var(--muted);}
+.data-card-text{font-size:13px;color:var(--text);line-height:1.6;}
+.del-btn{padding:4px 12px;border-radius:20px;border:1px solid #e8c8c8;background:transparent;color:#c0392b;font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;flex-shrink:0;margin-left:10px;}
+.del-btn:hover{background:#fdf0f0;}
+.vote-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
+.vote-row:last-child{border-bottom:none;}
+.vote-name{font-size:13px;font-weight:500;color:var(--text);}
+.vote-detail{font-size:12px;color:var(--muted);}
+.vote-badge{font-size:11px;color:var(--gold);background:var(--goldl);padding:2px 10px;border-radius:20px;}
+.role-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+.role-item:last-child{border-bottom:none;}
+.role-icon{font-size:1.4rem;}
+.role-title-txt{font-size:13px;font-weight:500;color:var(--text);}
+.role-claimer{font-size:12px;color:var(--gold);}
+.role-unclaimed{font-size:12px;color:var(--muted);font-style:italic;}
+.empty-state{text-align:center;padding:3rem;color:var(--muted);font-size:14px;}
+.opinion-section{margin-bottom:2rem;}
+.opinion-section-title{font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:0.8rem;font-weight:500;}
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:1rem;}
+.media-item{border-radius:10px;overflow:hidden;aspect-ratio:1;background:var(--border);position:relative;}
+.media-item img,.media-item video{width:100%;height:100%;object-fit:cover;}
+.media-del{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(192,57,43,0.8);color:white;border:none;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.loading{text-align:center;padding:2rem;color:var(--muted);}
+.online-dot{width:8px;height:8px;border-radius:50%;background:#27ae60;display:inline-block;margin-right:6px;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="login-box">
+    <div style="font-size:2rem;margin-bottom:0.5rem;">&#128081;</div>
+    <div class="login-title">HAZTO Admin</div>
+    <div class="login-sub">Sohaila only. Enter your admin password.</div>
+    <input type="password" class="login-input" id="admin-pw" placeholder="Admin password" onkeydown="if(event.key==='Enter')adminLogin()" />
+    <button class="login-btn" onclick="adminLogin()">Enter Dashboard</button>
+    <div class="login-err" id="admin-err">Wrong password.</div>
+  </div>
+</div>
+
+<div id="dashboard">
+  <div class="dash-header">
+    <div>
+      <div class="dash-title">HAZTO Admin Dashboard &#128081;</div>
+      <div class="dash-sub"><span class="online-dot"></span>Live — connected to Firebase</div>
+    </div>
+    <button class="refresh-btn" onclick="loadAll()">&#8635; Refresh</button>
+  </div>
+
+  <div class="stats-grid" id="stats-grid"></div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(this,'votes')">&#128229; Votes</button>
+    <button class="tab" onclick="switchTab(this,'wishes')">&#128149; Wishes</button>
+    <button class="tab" onclick="switchTab(this,'memories')">&#128247; Memories</button>
+    <button class="tab" onclick="switchTab(this,'roles')">&#128081; Roles</button>
+    <button class="tab" onclick="switchTab(this,'opinions')">&#128161; Opinions</button>
+    <button class="tab" onclick="switchTab(this,'camera')">&#128248; Camera Roll</button>
+    <button class="tab" onclick="switchTab(this,'voice')">&#127908; Voice Notes</button>
+  </div>
+
+  <div class="panel active" id="panel-votes">
+    <div class="panel-title">Most Likely To — Votes</div>
+    <div id="votes-content"><div class="loading">Loading votes...</div></div>
+  </div>
+
+  <div class="panel" id="panel-wishes">
+    <div class="panel-title">Wishes for Toto &amp; Hazem</div>
+    <div id="wishes-content"><div class="loading">Loading wishes...</div></div>
+  </div>
+
+  <div class="panel" id="panel-memories">
+    <div class="panel-title">Memories with Toto</div>
+    <div id="memories-content"><div class="loading">Loading memories...</div></div>
+  </div>
+
+  <div class="panel" id="panel-roles">
+    <div class="panel-title">Bridesmaid Roles</div>
+    <div id="roles-content"><div class="loading">Loading roles...</div></div>
+  </div>
+
+  <div class="panel" id="panel-opinions">
+    <div class="panel-title">Opinions &amp; Recommendations</div>
+    <div id="opinions-content"><div class="loading">Loading opinions...</div></div>
+  </div>
+
+  <div class="panel" id="panel-camera">
+    <div class="panel-title">Camera Roll</div>
+    <div id="camera-content"><div class="loading">Loading photos...</div></div>
+  </div>
+
+  <div class="panel" id="panel-voice">
+    <div class="panel-title">Voice Notes</div>
+    <div id="voice-content"><div class="loading">Loading voice notes...</div></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyBg0E3XxJ0WLkEMfZ1kUZ4H6zjvRmARz9Q",
+  authDomain: "hazto2026.firebaseapp.com",
+  databaseURL: "https://hazto2026-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "hazto2026",
+  storageBucket: "hazto2026.firebasestorage.app",
+  messagingSenderId: "212949394583",
+  appId: "1:212949394583:web:c7016470c4050c7364f5d2"
+});
+var db = firebase.database();
+var ADMIN_PASS = 'soho2026';
+
+var MLQ = ["start dancing first?","survive a zombie apocalypse?","know all the gossip first?","become a millionaire?","win a smart award?","survive as a reality TV star?","survive bridal stress best?","have the most chaotic camera roll?","flirt accidentally?","carry emergency snacks?","create something that will control the world?","dance during doomsday?","solve any problem with a joke?","give you the fairest advice?","be the sweetest mom?","tell you the truth no matter what?","waste her money on travelling?"];
+
+var PRESET_ROLES = ['The Timeline Queen','The Memory Keeper','The Vibe Manager','The Guest Guide','The Glam Emergency Kit','The To-Do List Handler','The Food and Drinks Monitor','The Photographer Manager','The Bride Whisperer','The Crisis Manager'];
+
+var ROLE_ICONS = ['&#128140;','&#128248;','&#127925;','&#129681;','&#128132;','&#128203;','&#129367;','&#128247;','&#128524;','&#128680;'];
+
+function adminLogin() {
+  var v = document.getElementById('admin-pw').value;
+  if (v === ADMIN_PASS) {
+    document.getElementById('login').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    loadAll();
+    setupLiveListeners();
+  } else {
+    document.getElementById('admin-err').style.display = 'block';
+  }
+}
+
+function switchTab(btn, panel) {
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+  btn.classList.add('active');
+  document.getElementById('panel-' + panel).classList.add('active');
+}
+
+function formatTime(ts) {
+  if (!ts) return '';
+  var d = new Date(ts);
+  return d.toLocaleDateString('en-GB') + ' ' + d.toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit'});
+}
+
+function ref(key) {
+  return db.ref('hazto/' + key.replace(/[.#$\[\]]/g, '_'));
+}
+
+function loadAll() {
+  loadVotes();
+  loadWishes();
+  loadMemories();
+  loadRoles();
+  loadOpinions();
+  loadCamera();
+  loadVoice();
+}
+
+function setupLiveListeners() {
+  // Stats update live
+  ref('hazto_v6').on('value', function(snap) { updateStats(snap.val()); loadVotes(); });
+  ref('hazto_wishes_v6').on('value', function() { loadWishes(); });
+  ref('hazto_mem_v2').on('value', function() { loadMemories(); });
+}
+
+function updateStats(votes) {
+  votes = votes || {};
+  var voteCount = Object.keys(votes).length;
+  ref('hazto_wishes_v6').once('value').then(function(s) {
+    var wc = (s.val() || []).filter(Boolean).length;
+    ref('hazto_mem_v2').once('value').then(function(s2) {
+      var mc = (s2.val() || []).filter(Boolean).length;
+      ref('hazto_role_v4').once('value').then(function(s3) {
+        var rc = Object.keys(s3.val() || {}).length;
+        var grid = document.getElementById('stats-grid');
+        grid.innerHTML = '';
+        var stats = [
+          {num: voteCount + '/11', label: 'Members Voted'},
+          {num: wc, label: 'Wishes'},
+          {num: mc, label: 'Memories'},
+          {num: rc + '/10', label: 'Roles Claimed'},
+        ];
+        stats.forEach(function(s) {
+          var card = document.createElement('div');
+          card.className = 'stat-card';
+          card.innerHTML = '<div class="stat-num">' + s.num + '</div><div class="stat-label">' + s.label + '</div>';
+          grid.appendChild(card);
+        });
+      });
+    });
+  });
+}
+
+function loadVotes() {
+  ref('hazto_v6').once('value').then(function(snap) {
+    var votes = snap.val() || {};
+    var cont = document.getElementById('votes-content');
+    if (!Object.keys(votes).length) { cont.innerHTML = '<div class="empty-state">No votes yet.</div>'; return; }
+    var html = '';
+    Object.entries(votes).forEach(function(entry) {
+      var name = entry[0]; var data = entry[1];
+      html += '<div class="data-card">';
+      html += '<div class="data-card-header"><div class="data-card-name">' + name + '</div><div class="data-card-time">' + formatTime(data.ts) + '</div></div>';
+      html += '<div style="display:grid;gap:4px;margin-top:8px;">';
+      if (data.votes) {
+        Object.entries(data.votes).forEach(function(v) {
+          var qi = parseInt(v[0]); var pick = v[1];
+          html += '<div class="vote-row"><span class="vote-detail">Q' + (qi+1) + '. ' + (MLQ[qi]||'') + '</span><span class="vote-badge">' + pick + '</span></div>';
+        });
+      }
+      html += '</div>';
+      html += '<button class="del-btn" onclick="deleteVote(\'' + name + '\')">Delete</button>';
+      html += '</div>';
+    });
+    cont.innerHTML = html;
+    updateStats(votes);
+  });
+}
+
+function deleteVote(name) {
+  if (!confirm('Delete ' + name + "'s votes?")) return;
+  ref('hazto_v6').child(name).remove().then(loadVotes);
+}
+
+function loadWishes() {
+  ref('hazto_wishes_v6').once('value').then(function(snap) {
+    var wishes = (snap.val() || []).filter(Boolean);
+    var cont = document.getElementById('wishes-content');
+    if (!wishes.length) { cont.innerHTML = '<div class="empty-state">No wishes yet.</div>'; return; }
+    var html = '';
+    wishes.forEach(function(w, i) {
+      html += '<div class="data-card"><div class="data-card-header"><div class="data-card-name">' + w.name + '</div><div style="display:flex;align-items:center;gap:8px;"><span class="data-card-time">' + formatTime(w.ts) + '</span><button class="del-btn" onclick="deleteWish(' + i + ')">Delete</button></div></div><div class="data-card-text">' + w.text + '</div></div>';
+    });
+    cont.innerHTML = html;
+  });
+}
+
+function deleteWish(idx) {
+  if (!confirm('Delete this wish?')) return;
+  ref('hazto_wishes_v6').once('value').then(function(snap) {
+    var wishes = (snap.val() || []).filter(Boolean);
+    wishes.splice(idx, 1);
+    ref('hazto_wishes_v6').set(wishes).then(loadWishes);
+  });
+}
+
+function loadMemories() {
+  ref('hazto_mem_v2').once('value').then(function(snap) {
+    var mems = (snap.val() || []).filter(Boolean);
+    var cont = document.getElementById('memories-content');
+    if (!mems.length) { cont.innerHTML = '<div class="empty-state">No memories yet.</div>'; return; }
+    var love = mems.filter(function(m){return m.type==='love';});
+    var laugh = mems.filter(function(m){return m.type==='laugh';});
+    var html = '';
+    function renderMems(list, title) {
+      if (!list.length) return;
+      html += '<div style="margin-bottom:1.5rem;"><div class="opinion-section-title">' + title + '</div>';
+      list.forEach(function(m, i) {
+        var origIdx = mems.indexOf(m);
+        html += '<div class="data-card"><div class="data-card-header"><div class="data-card-name">' + m.name + '</div><div style="display:flex;gap:8px;align-items:center;"><span class="data-card-time">' + formatTime(m.ts) + '</span><button class="del-btn" onclick="deleteMem(' + origIdx + ')">Delete</button></div></div>';
+        if (m.mediaSrc) {
+          if (m.mediaType && m.mediaType.startsWith('video'))
+            html += '<video src="' + m.mediaSrc + '" controls style="width:100%;max-height:200px;border-radius:8px;margin-bottom:8px;"></video>';
+          else
+            html += '<img src="' + m.mediaSrc + '" style="width:100%;max-height:200px;border-radius:8px;object-fit:cover;margin-bottom:8px;" />';
+        }
+        html += '<div class="data-card-text">' + m.text + '</div></div>';
+      });
+      html += '</div>';
+    }
+    renderMems(love, '&#128149; A memory I love');
+    renderMems(laugh, '&#128514; We laughed so hard');
+    cont.innerHTML = html;
+  });
+}
+
+function deleteMem(idx) {
+  if (!confirm('Delete this memory?')) return;
+  ref('hazto_mem_v2').once('value').then(function(snap) {
+    var mems = (snap.val() || []).filter(Boolean);
+    mems.splice(idx, 1);
+    ref('hazto_mem_v2').set(mems).then(loadMemories);
+  });
+}
+
+function loadRoles() {
+  ref('hazto_role_v4').once('value').then(function(snap) {
+    var claimed = snap.val() || {};
+    ref('hazto_extra_role_v2').once('value').then(function(snap2) {
+      var extras = (snap2.val() || []).filter(Boolean);
+      var cont = document.getElementById('roles-content');
+      var html = '<div style="margin-bottom:1.5rem;">';
+      PRESET_ROLES.forEach(function(role, i) {
+        var claimer = claimed[role];
+        html += '<div class="role-item"><div class="role-icon">' + ROLE_ICONS[i] + '</div><div style="flex:1;"><div class="role-title-txt">' + role + '</div>' + (claimer ? '<div class="role-claimer">Claimed by ' + claimer + '</div>' : '<div class="role-unclaimed">Not claimed yet</div>') + '</div>' + (claimer ? '<button class="del-btn" onclick="deleteRole(\'' + role + '\')">Release</button>' : '') + '</div>';
+      });
+      html += '</div>';
+      if (extras.length) {
+        html += '<div class="opinion-section-title">Extra roles added</div>';
+        extras.forEach(function(r, i) {
+          html += '<div class="data-card"><div class="data-card-header"><div class="data-card-name">' + r.name + '</div><button class="del-btn" onclick="deleteExtraRole(' + i + ')">Delete</button></div><div class="data-card-text">' + r.text + '</div></div>';
+        });
+      }
+      cont.innerHTML = html;
+    });
+  });
+}
+
+function deleteRole(title) {
+  if (!confirm('Release role: ' + title + '?')) return;
+  ref('hazto_role_v4').child(title.replace(/[.#$\[\]\s]/g,'_')).remove().then(loadRoles);
+}
+
+function deleteExtraRole(idx) {
+  if (!confirm('Delete this extra role?')) return;
+  ref('hazto_extra_role_v2').once('value').then(function(snap) {
+    var roles = (snap.val() || []).filter(Boolean);
+    roles.splice(idx, 1);
+    ref('hazto_extra_role_v2').set(roles).then(loadRoles);
+  });
+}
+
+function loadOpinions() {
+  ref('hazto_op_v2').once('value').then(function(snap) {
+    var ops = snap.val() || {};
+    var cont = document.getElementById('opinions-content');
+    var cats = {hair:'Hair Style Ideas',makeup:'Makeup Look Ideas',mua:'Makeup Artist Recommendations',hair2:'Hairdresser Recommendations',idea:'Wedding Needs'};
+    var html = '';
+    var hasAny = false;
+    Object.entries(cats).forEach(function(entry) {
+      var cat = entry[0]; var label = entry[1];
+      var items = ops[cat] || [];
+      if (!items.length) return;
+      hasAny = true;
+      html += '<div class="opinion-section"><div class="opinion-section-title">' + label + '</div>';
+      items.forEach(function(item, i) {
+        html += '<div class="data-card"><div class="data-card-header"><div class="data-card-name">' + item.name + '</div><button class="del-btn" onclick="deleteOpinion(\'' + cat + '\',' + i + ')">Delete</button></div><div class="data-card-text">' + item.text + '</div></div>';
+      });
+      html += '</div>';
+    });
+    cont.innerHTML = hasAny ? html : '<div class="empty-state">No opinions yet.</div>';
+  });
+}
+
+function deleteOpinion(cat, idx) {
+  if (!confirm('Delete this opinion?')) return;
+  ref('hazto_op_v2').once('value').then(function(snap) {
+    var ops = snap.val() || {};
+    if (ops[cat]) {
+      ops[cat].splice(idx, 1);
+      ref('hazto_op_v2').set(ops).then(loadOpinions);
+    }
+  });
+}
+
+function loadCamera() {
+  ref('hazto_cam_v4').once('value').then(function(snap) {
+    var items = (snap.val() || []).filter(Boolean);
+    var cont = document.getElementById('camera-content');
+    if (!items.length) { cont.innerHTML = '<div class="empty-state">No photos yet.</div>'; return; }
+    var html = '<div class="media-grid">';
+    items.forEach(function(item, i) {
+      var isVid = item.type && item.type.startsWith('video');
+      html += '<div class="media-item">' + (isVid ? '<video src="' + item.src + '" muted style="width:100%;height:100%;object-fit:cover;"></video>' : '<img src="' + item.src + '" />') + '<button class="media-del" onclick="deleteCamItem(' + i + ')">&#x2715;</button></div>';
+    });
+    html += '</div>';
+    cont.innerHTML = html;
+  });
+}
+
+function deleteCamItem(idx) {
+  if (!confirm('Delete this photo/video?')) return;
+  ref('hazto_cam_v4').once('value').then(function(snap) {
+    var items = (snap.val() || []).filter(Boolean);
+    items.splice(idx, 1);
+    ref('hazto_cam_v4').set(items).then(loadCamera);
+  });
+}
+
+function loadVoice() {
+  ref('hazto_voice_v4').once('value').then(function(snap) {
+    var notes = (snap.val() || []).filter(Boolean);
+    var cont = document.getElementById('voice-content');
+    if (!notes.length) { cont.innerHTML = '<div class="empty-state">No voice notes yet.</div>'; return; }
+    var html = '';
+    notes.forEach(function(note, i) {
+      html += '<div class="data-card"><div class="data-card-header"><div class="data-card-name">' + note.title + '</div><div style="display:flex;gap:8px;"><span class="data-card-time">' + formatTime(note.ts) + '</span><button class="del-btn" onclick="deleteVoice(' + i + ')">Delete</button></div></div><div style="margin-top:8px;"><audio controls src="' + note.src + '" style="width:100%;"></audio></div></div>';
+    });
+    cont.innerHTML = html;
+  });
+}
+
+function deleteVoice(idx) {
+  if (!confirm('Delete this voice note?')) return;
+  ref('hazto_voice_v4').once('value').then(function(snap) {
+    var notes = (snap.val() || []).filter(Boolean);
+    notes.splice(idx, 1);
+    ref('hazto_voice_v4').set(notes).then(loadVoice);
+  });
+}
+</script>
+</body>
+</html>
